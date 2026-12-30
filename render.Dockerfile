@@ -8,7 +8,8 @@ WORKDIR /app
 RUN pip install --no-cache-dir \
     browser-use==1.0.12 \
     fastapi==0.115.6 \
-    "uvicorn[standard]==0.34.0"
+    "uvicorn[standard]==0.34.0" \
+    && playwright install --with-deps chromium
 
 COPY render_api.py /app/render_api.py
 
