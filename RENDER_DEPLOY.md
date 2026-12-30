@@ -1,22 +1,30 @@
-# Browser Use on Render
+# Self-hosted Browser Use on Render
 
-This fork adds a small authenticated HTTP API around the upstream Browser Use Python library.
+This service runs the open-source Browser Use agent and a locally installed Chromium browser inside its own Docker container. It does **not** use Browser Use Cloud or require a Browser Use API key.
 
-## Deploy on Render
+## Deploy
 
-Create a Docker Web Service from this repository, using `render.Dockerfile` as the Dockerfile path.
+Create a Docker Web Service from this repository, using `render.Dockerfile`.
 
-Required environment variables:
+## Environment variables
 
-- `API_AUTH_TOKEN`: a long random bearer token (Render can generate this).
-- `BROWSER_USE_API_KEY`: an API key from Browser Use Cloud. Browser Use's default agent configuration uses its hosted model/browser gateway.
+Required:
+- `API_AUTH_TOKEN`: bearer token protecting this API. Render can generate it.
+- One model provider key, depending on `LLM_PROVIDER`.
 
-The free Render instance may sleep when idle and is not intended for persistent browser sessions. Browser execution and model usage through Browser Use Cloud are separately subject to Browser Use pricing.
+Model configuration:
+- `LLM_PROVIDER`: `openai` (default), `google`, or `anthropic`.
+- `LLM_MODEL`: defaults to `gpt-4.1`; choose a model supported by the selected provider.
+- `OPENAI_API_KEY`: required for OpenAI.
+- `GOOGLE_API_KEY` or `GEMINI_API_KEY`: required for Google Gemini.
+- `ANTHROPIC_API_KEY`: required for Anthropic.
+
+The LLM provider is separate from Browser Use hosting. Browser Use and Chromium run inside this Render service; the model provider charges according to its own API pricing.
 
 ## API
 
 - `GET /health`: health check.
-- `POST /tasks`: submit a task with `Authorization: Bearer YOUR_API_AUTH_TOKEN`.
+- `POST /tasks`: run a browser task with `Authorization: Bearer YOUR_API_AUTH_TOKEN`.
 
 Example:
 
@@ -27,4 +35,6 @@ curl -X POST https://YOUR-RENDER-SERVICE.onrender.com/tasks \
   -d '{"task":"Open example.com and report the page title"}'
 ```
 
-The upstream Browser Use project remains MIT-licensed. This deployment wrapper does not change the upstream license.
+## Limitations
+
+Render's free web services sleep when idle and have limited memory, request duration, and ephemeral local storage. This starter API executes a task synchronously and is intended for small tasks, not persistent browser profiles or high concurrency.
